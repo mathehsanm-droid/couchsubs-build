@@ -5,21 +5,23 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          submodules: recursive
       - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
       - name: Install build tools
         run: sudo apt-get update && sudo apt-get install -y protobuf-compiler python3 python3-protobuf python3-pip perl ninja-build cmake pkg-config nasm autoconf automake libtool
+      - name: Fetch chiaki-ng
+        run: |
+          rm -rf couchsubs-farsi-main/third-party/chiaki-ng
+          git clone --recursive https://github.com couchsubs-farsi-main/third-party/chiaki-ng
       - name: Build Debug APK
         working-directory: couchsubs-farsi-main/couchsubs-android
         run: |
           sed -i 's/if (false)/if (!skipNative)/g' app/build.gradle
           sed -i '/skipNative=true/d' gradle.properties
           chmod +x gradlew
-          ./gradlew assembleDebug --info
+          ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: couchsubs-full-apk
