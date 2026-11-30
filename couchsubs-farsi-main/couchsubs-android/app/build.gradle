@@ -79,7 +79,7 @@ android {
                     // Yalnız kendi kütüphanemiz derlenir; chiaki-ng'nin eski Android uygulaması (chiaki-jni) derlenmez.
                     targets 'couchsubs-jni'
                     // 16 KB sayfa boyutu (Play şartı): NDK 27 varsayılanı 4 KB; LOAD segmentleri 16 KB hizalanır.
-                    arguments "-DPYTHON_EXECUTABLE=C:/couchsubs-farsi-main/python.exe", "-DPython3_EXECUTABLE=C:/couchsubs-farsi-main/python.exe", '-DANDROID_STL=c++_static',
+                    arguments "-DPYTHON_EXECUTABLE=/usr/bin/python3", "-DPython3_EXECUTABLE=/usr/bin/python3", '-DANDROID_STL=c++_static',
                             '-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON', "-DProtobuf_PROTOC_EXECUTABLE=/usr/bin/protoc", "-DPROTOC=/usr/bin/protoc"
                 }
             }
