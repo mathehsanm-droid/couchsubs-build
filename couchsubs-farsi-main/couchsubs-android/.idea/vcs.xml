@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="VcsDirectoryMappings">
+    <mapping directory="" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/../third-party/chiaki-ng/android/app/src/main/cpp/oboe" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/../third-party/chiaki-ng/switch/borealis" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/../third-party/chiaki-ng/test/munit" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/../third-party/chiaki-ng/third-party/cpp-steam-tools" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/../third-party/chiaki-ng/third-party/curl" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/../third-party/chiaki-ng/third-party/gf-complete" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/../third-party/chiaki-ng/third-party/jerasure" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/../third-party/chiaki-ng/third-party/nanopb" vcs="Git" />
+  </component>
+</project>

@@ -1,0 +1,105 @@
+name: Build Android APKs (Tablet & TV)
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Install Protobuf Compiler
+        run: |
+          sudo apt-get update && sudo apt-get install -y protobuf-compiler python3-protobuf
+
+      - name: Unzip, Patch & Build APKs
+        run: |
+          [ -f "couchsubs-android.zip" ] && unzip -qo couchsubs-android.zip
+          [ -f "tv-android.zip" ] && unzip -qo tv-android.zip
+          [ -f "design.zip" ] && unzip -qo design.zip
+
+          chmod -R u+w .
+
+          # اطمینان از وجود فایل طراحی در مسیر درست
+          if [ ! -f "design/yeni-arayuz/tasarim.json" ]; then
+            found_tasarim=$(find . -name "tasarim.json" | head -n 1)
+            if [ -n "$found_tasarim" ]; then
+              mkdir -p design/yeni-arayuz
+              cp "$found_tasarim" design/yeni-arayuz/tasarim.json
+            fi
+          fi
+
+          # پیدا کردن مسیر دقیق پروژه تبلت
+          tablet_dir=$(find . -path "*/app/src/main/cpp/CMakeLists.txt" -exec dirname {} \; | sed 's|/app/src/main/cpp||' | head -n 1)
+
+          echo "Tablet dir: $tablet_dir"
+
+          if [ -n "$tablet_dir" ]; then
+            sed -i 's/def tizenVersion =.*/def tizenVersion = "1.0.0"/' "$tablet_dir/app/build.gradle"* || true
+            find "$tablet_dir" -name "*.kt" -exec sed -i 's/welcome1_sample_tr/welcome1_sample_en/g' {} + || true
+            
+            # قفل کردن زبان مقصد ترجمه روی فارسی
+            find "$tablet_dir" -name "*.kt" -exec sed -i 's/"tr"/"fa"/g; s/"Turkish"/"Persian"/g' {} + || true
+
+            # کلون کردن chiaki-ng با آدرس کامل
+            rm -rf third-party/chiaki-ng
+            git clone --depth 1 --recursive https://github.com/streetpea/chiaki-ng.git third-party/chiaki-ng
+
+            # اصلاح لینک پایتون ویندوزی
+            rm -f "$tablet_dir/app/python3"
+            ln -s /usr/bin/python3 "$tablet_dir/app/python3"
+
+           
+
+            (
+              cd "$tablet_dir"
+              chmod -R u+w .
+              rm -rf .gradle build app/build app/.cxx
+              lib_name=$(grep -rn "System.loadLibrary" app/src | head -n 1 | sed -E 's/.*System\.loadLibrary\("([^"]+)"\).*/\1/')
+              echo "Expected library name: $lib_name"
+              if [ -n "$lib_name" ]; then
+                find app/src -name "CMakeLists.txt" -exec sed -i "s/chiaki-jni/$lib_name/g; s/couchsubs-jni/$lib_name/g" {} +
+              fi
+              sed -i 's/<application/<application android:extractNativeLibs="true"/' app/src/main/AndroidManifest.xml || true
+              find app/src -name "CMakeLists.txt" -exec sed -i 's/-DANDROID_STL=c++_static/-DANDROID_STL=c++_shared/g' {} + || true
+
+              gradle assembleDebug --stacktrace
+            )
+          fi
+
+          # بیلد پروژه تلویزیون سونی
+          tv_dir=$(find . -path "*/tv-android/settings.gradle*" -exec dirname {} \; | head -n 1)
+          if [ -n "$tv_dir" ]; then
+            sed -i 's/android {/android {\n    compileSdk 34/' "$tv_dir/app/build.gradle"* || true
+            find "$tv_dir" -name "*.kt" -exec sed -i 's/"tr"/"fa"/g; s/"Turkish"/"Persian"/g' {} + || true
+            (
+              cd "$tv_dir"
+              chmod -R u+w .
+              rm -rf .gradle build app/build app/.cxx
+              gradle assembleDebug --stacktrace
+            )
+          fi
+
+      - name: Upload APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: debug-apks-farsi-fixed
+          path: |
+            **/*.apk
+          if-no-files-found: warn
