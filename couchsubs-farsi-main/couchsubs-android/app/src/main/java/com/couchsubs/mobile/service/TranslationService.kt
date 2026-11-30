@@ -716,7 +716,7 @@ class TranslationService : Service() {
         val replacement = if (demo) FrameSourceFactory { _, onFrame, onState -> SampleFrameSource(onFrame, onState) }
             else FrameSources.replacement
         if (replacement == null && !xbox && !NativeBridge.available) {
-            LiveState.update { it.copy(running = false, error = getString(R.string.error_native)) }
+            LiveState.update { it.copy(running = false, error = getString(R.string.error_native) + " [" + com.couchsubs.mobile.remoteplay.NativeBridge.loadErr + "]") }
             stopSelf()
             return
         }
@@ -746,7 +746,7 @@ class TranslationService : Service() {
                 if (destroyed) releaseParts()
                 else {
                     Log.e(TAG, "setup", error)
-                    LiveState.update { it.copy(error = getString(R.string.error_native)) }
+                    LiveState.update { it.copy(error = getString(R.string.error_native) + " [" + com.couchsubs.mobile.remoteplay.NativeBridge.loadErr + "]") }
                     stopSelf()
                 }
             }

@@ -53,11 +53,11 @@ object NativeBridge {
     const val QUIT_CONSOLE_CLOSED = 8
 
     /** Yerel kütüphane yüklenebildi mi (yalnız Kotlin derlemesinde ya da desteklenmeyen işlemcide false). */
-    val available: Boolean by lazy {
+    var loadErr: String = "not-called"; val available: Boolean by lazy {
         try {
             System.loadLibrary("couchsubs-jni")
-            init() == 0
-        } catch (error: UnsatisfiedLinkError) {
+            val r = init(); loadErr = "init=" + r; r == 0
+        } catch (error: UnsatisfiedLinkError) { loadErr = "ULE:" + error.message;
             false
         }
     }
