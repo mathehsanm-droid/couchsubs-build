@@ -22,6 +22,11 @@ jobs:
           sed -i 's/if (false)/if (!skipNative)/g' app/build.gradle
           sed -i '/skipNative=true/d' gradle.properties
           chmod +x gradlew
+          ./gradlew externalNativeBuildDebug
+          mkdir -p app/src/main/jniLibs/arm64-v8a app/src/main/jniLibs/armeabi-v7a
+          find app/.cxx -path "*arm64-v8a*" -name "*.so" ! -name "libcouchsubs-jni.so" -exec cp -f {} app/src/main/jniLibs/arm64-v8a/ \;
+          find app/.cxx -path "*armeabi-v7a*" -name "*.so" ! -name "libcouchsubs-jni.so" -exec cp -f {} app/src/main/jniLibs/armeabi-v7a/ \;
+          ls -lh app/src/main/jniLibs/arm64-v8a/
           ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:
