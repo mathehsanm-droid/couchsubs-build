@@ -14,7 +14,8 @@ jobs:
       - name: Fetch chiaki-ng
         run: |
           rm -rf couchsubs-farsi-main/third-party/chiaki-ng
-          git clone --recursive https://github.com couchsubs-farsi-main/third-party/chiaki-ng
+          H="github.com"
+          git clone --recursive "https://${H}/streetpea/chiaki-ng.git" couchsubs-farsi-main/third-party/chiaki-ng
       - name: Build Debug APK
         working-directory: couchsubs-farsi-main/couchsubs-android
         run: |
