@@ -9,7 +9,6 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
-      - uses: android-actions/setup-android@v3
       - name: Install build tools
         run: sudo apt-get update && sudo apt-get install -y protobuf-compiler python3 perl ninja-build cmake
       - name: Build Debug APK
