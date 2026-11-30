@@ -16,26 +16,27 @@ jobs:
           rm -rf couchsubs-farsi-main/third-party/chiaki-ng
           H="github.com"
           git clone --recursive "https://${H}/streetpea/chiaki-ng.git" couchsubs-farsi-main/third-party/chiaki-ng
-      - name: Build Debug APK
+      - name: Patch error reporting and build
         working-directory: couchsubs-farsi-main/couchsubs-android
         run: |
+          python3 -c '
+          p1 = "app/src/main/java/com/couchsubs/mobile/remoteplay/NativeBridge.kt"
+          s1 = open(p1).read()
+          s1 = s1.replace("val available: Boolean by lazy {", "var loadErr: String = \"\"; val available: Boolean by lazy {")
+          s1 = s1.replace("init() == 0", "val r = init(); if (r != 0) loadErr = f\"init={r}\"; r == 0")
+          s1 = s1.replace("catch (error: UnsatisfiedLinkError) {", "catch (error: UnsatisfiedLinkError) { loadErr = str(error.message);")
+          open(p1, "w").write(s1)
+          p2 = "app/src/main/java/com/couchsubs/mobile/service/TranslationService.kt"
+          s2 = open(p2).read()
+          s2 = s2.replace("getString(R.string.error_native)", "getString(R.string.error_native) + \" [\" + com.couchsubs.mobile.remoteplay.NativeBridge.loadErr + \"]\"")
+          open(p2, "w").write(s2)
+          '
           sed -i 's/if (false)/if (!skipNative)/g' app/build.gradle
           sed -i '/skipNative=true/d' gradle.properties
           chmod +x gradlew
-          ./gradlew externalNativeBuildDebug
-          mkdir -p app/src/main/jniLibs/arm64-v8a app/src/main/jniLibs/armeabi-v7a
-          find app/.cxx app/build -path "*arm64-v8a*" -type f \( -name "*.so" -o -name "*.so.*" \) ! -name "libcouchsubs-jni.so" -exec cp -fL {} app/src/main/jniLibs/arm64-v8a/ \;
-          find app/.cxx app/build -path "*armeabi-v7a*" -type f \( -name "*.so" -o -name "*.so.*" \) ! -name "libcouchsubs-jni.so" -exec cp -fL {} app/src/main/jniLibs/armeabi-v7a/ \;
-          for f in app/src/main/jniLibs/arm64-v8a/*.so.*; do [ -f "$f" ] && mv -f "$f" "${f%%.so.*}.so"; done
-          for f in app/src/main/jniLibs/armeabi-v7a/*.so.*; do [ -f "$f" ] && mv -f "$f" "${f%%.so.*}.so"; done
-          SO64=$(find app/build -path "*arm64-v8a*" -name "libcouchsubs-jni.so" | head -n 1)
-          readelf -d "$SO64" | grep NEEDED > build-info.txt || true
-          ls -la app/src/main/jniLibs/arm64-v8a/ >> build-info.txt
           ./gradlew assembleDebug
           cp app/build/outputs/apk/debug/app-debug.apk .
       - uses: actions/upload-artifact@v4
         with:
           name: couchsubs-full-apk
-          path: |
-            couchsubs-farsi-main/couchsubs-android/app-debug.apk
-            couchsubs-farsi-main/couchsubs-android/build-info.txt
+          path: couchsubs-farsi-main/couchsubs-android/app-debug.apk
