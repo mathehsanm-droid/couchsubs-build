@@ -16,21 +16,9 @@ jobs:
           rm -rf couchsubs-farsi-main/third-party/chiaki-ng
           H="github.com"
           git clone --recursive "https://${H}/streetpea/chiaki-ng.git" couchsubs-farsi-main/third-party/chiaki-ng
-      - name: Patch error reporting and build
+      - name: Build Debug APK
         working-directory: couchsubs-farsi-main/couchsubs-android
         run: |
-          python3 -c '
-          p1 = "app/src/main/java/com/couchsubs/mobile/remoteplay/NativeBridge.kt"
-          s1 = open(p1).read()
-          s1 = s1.replace("val available: Boolean by lazy {", "var loadErr: String = \"\"; val available: Boolean by lazy {")
-          s1 = s1.replace("init() == 0", "val r = init(); if (r != 0) loadErr = \"init=\" + r; r == 0")
-          s1 = s1.replace("catch (error: UnsatisfiedLinkError) {", "catch (error: UnsatisfiedLinkError) { loadErr = error.message ?: \"ULE\";")
-          open(p1, "w").write(s1)
-          p2 = "app/src/main/java/com/couchsubs/mobile/service/TranslationService.kt"
-          s2 = open(p2).read()
-          s2 = s2.replace("getString(R.string.error_native)", "getString(R.string.error_native) + \" [\" + com.couchsubs.mobile.remoteplay.NativeBridge.loadErr + \"]\"")
-          open(p2, "w").write(s2)
-          '
           sed -i 's/if (false)/if (!skipNative)/g' app/build.gradle
           sed -i '/skipNative=true/d' gradle.properties
           chmod +x gradlew
