@@ -746,7 +746,7 @@ class TranslationService : Service() {
                 if (destroyed) releaseParts()
                 else {
                     Log.e(TAG, "setup", error)
-                    LiveState.update { it.copy(error = getString(R.string.error_native) + " [" + com.couchsubs.mobile.remoteplay.NativeBridge.loadErr + "]") }
+                    LiveState.update { it.copy(error = getString(R.string.error_native) + " [" + com.couchsubs.mobile.remoteplay.(error.javaClass.simpleName + ":" + error.message) + "]") }
                     stopSelf()
                 }
             }
